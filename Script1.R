@@ -268,13 +268,22 @@ server <- function(input, output, session) {
   output$q4_p <- renderText({
     d <- cohort() %>% filter(!is.na(CVD), !is.na(DEATH))
     tab <- table(d$CVD, d$DEATH)
-    if (nrow(d) == 0 || any(rowSums(tab) == 0) || any(colSums(tab) == 0)) {
-      return("Chi-square test unavailable for this selection.")
+    
+    if (nrow(d) == 0 || any(rowSums(tab) == 0) ||
+        any(colSums(tab) == 0)) {
+      return("Statistical test unavailable for this selection.")
     }
-    paste("Overall cardiovascular hospitalization-mortality chi-square p-value for the selected patients:",
-          format.pval(suppressWarnings(chisq.test(tab)$p.value)))
+    
+    test <- suppressWarnings(chisq.test(tab))
+    
+    if (any(test$expected < 5)) {
+      test <- fisher.test(tab)
+    }
+    
+    paste("Overall cardiovascular hospitalization and mortality association:",
+          test$method,
+          "p-value:", format.pval(test$p.value))
   })
-  
   # Hospitalization
   output$hospitalization_plot <- renderPlot({
     hospital_summary <- cohort() %>%
