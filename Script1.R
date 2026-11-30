@@ -117,15 +117,45 @@ ui <- fluidPage(
                          
                          h3("Overview of the DIG Trial"),
                          
-                         p("The Digitalis Investigation Group (DIG) Trial
-     was a randomized clinical trial comparing digoxin
-     and placebo in patients with heart failure."),
+                         p("The Digitalis Investigation Group (DIG) Trial,
+            published in 1997, was a randomized, double-blind,
+            placebo-controlled clinical trial investigating
+            the effect of digoxin in patients with heart failure."),
+                         
+                         h4("Study Design"),
+                         
+                         tags$ul(
+                           tags$li("Total participants: 7,788"),
+                           tags$li("Main trial participants: 6,800"),
+                           tags$li("Treatment groups: Digoxin and Placebo"),
+                           tags$li("Average follow-up: 37 months"),
+                           tags$li("Primary outcome: All-cause mortality"),
+                           tags$li("Secondary outcome: Hospitalization due to worsening heart failure")
+                         ),
+                         
+                         h4("Original Trial Findings"),
+                         
+                         p("The original trial found that digoxin reduced
+            hospitalization due to worsening heart failure
+            but did not significantly reduce overall mortality
+            compared with placebo."),
                          
                          h4("Aim of the Dashboard"),
                          
-                         p("To explore patient characteristics and investigate
-     relationships between treatment, hospitalization
-     and mortality."),
+                         p("This interactive dashboard aims to explore
+            patient demographics, baseline clinical characteristics,
+            hospitalization, mortality and monthly mortality risk
+            across treatment groups using the DIG teaching dataset."),
+                         
+                         p("The dashboard is intended for educational and
+            exploratory analysis rather than clinical
+            decision-making."),
+                         
+                         tags$a(
+                           "Reference: Digitalis Investigation Group (1997), NEJM",
+                           href = "https://doi.org/10.1056/NEJM199702203360801",
+                           target = "_blank"
+                         ),
                          
                          hr(),
                          
