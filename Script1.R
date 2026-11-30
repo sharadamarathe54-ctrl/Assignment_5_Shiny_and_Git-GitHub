@@ -114,13 +114,73 @@ ui <- fluidPage(
     mainPanel(width = 9,
               tabsetPanel(
                 tabPanel("Overview",
-                         h3("DIG Trial Overview"),
-                         p("Randomized trial comparing digoxin and placebo in heart failure."),
-                         p("Teaching data were permuted within treatment groups. Subgroup results are not validated clinical findings."),
-                         p("The reported potassium value of 434 is retained pending verification."),
-                         textOutput("overview_n"),
+                         
+                         h3("Overview of the DIG Trial"),
+                         
+                         p("The Digitalis Investigation Group (DIG) Trial
+     was a randomized clinical trial comparing digoxin
+     and placebo in patients with heart failure."),
+                         
+                         h4("Aim of the Dashboard"),
+                         
+                         p("To explore patient characteristics and investigate
+     relationships between treatment, hospitalization
+     and mortality."),
+                         
+                         hr(),
+                         
+                         h4("Patient Summary"),
+                         
+                         fluidRow(
+                           column(3, wellPanel(
+                             h4("Total Patients"),
+                             textOutput("total_patients")
+                           )),
+                           
+                           column(3, wellPanel(
+                             h4("Mean Age"),
+                             textOutput("mean_age")
+                           )),
+                           
+                           column(3, wellPanel(
+                             h4("Hospitalization (%)"),
+                             textOutput("hosp_pct")
+                           )),
+                           
+                           column(3, wellPanel(
+                             h4("Mortality (%)"),
+                             textOutput("death_pct")
+                           ))
+                         ),
+                         
+                         h4("Distribution of Patients by Treatment"),
+                         
+                         plotOutput("plot1", height = "300px"),
+                         
+                         h4("Summary by Treatment Group"),
+                         
                          tableOutput("overview"),
-                         plotOutput("plot1")),
+                         
+                         hr(),
+                         
+                         h4("How to Use the Dashboard"),
+                         
+                         p("Use the filters on the left to select patients
+     based on their demographic and clinical
+     characteristics."),
+                         
+                         p("Navigate through the tabs to explore baseline
+     characteristics, hospitalization and mortality
+     outcomes."),
+                         
+                         h4("Data Limitations"),
+                         
+                         p("The teaching data were permuted within treatment
+     groups. Results should be interpreted with caution."),
+                         
+                         p("The potassium value of 434 was retained pending
+     verification.")
+                ),
                 tabPanel("Baseline",
                          h3("What participants were like at the start"),
                          plotOutput("baseline_plot", height = "550px")),
@@ -187,8 +247,30 @@ server <- function(input, output, session) {
   
   output$patient_n <- renderText({ paste("Selected patients:", nrow(cohort())) })
   
-  output$overview_n <- renderText({
-    paste("Selected patients:", nrow(cohort()), "of", nrow(dig.df))
+  # Patient summary
+  
+  output$total_patients <- renderText({
+    nrow(cohort())
+  })
+  
+  output$mean_age <- renderText({
+    if (all(is.na(cohort()$AGE))) return("N/A")
+    
+    round(mean(cohort()$AGE, na.rm = TRUE), 1)
+  })
+  
+  output$hosp_pct <- renderText({
+    if (all(is.na(cohort()$HOSP))) return("N/A")
+    
+    round(mean(cohort()$HOSP == "Yes",
+               na.rm = TRUE) * 100, 1)
+  })
+  
+  output$death_pct <- renderText({
+    if (all(is.na(cohort()$DEATH))) return("N/A")
+    
+    round(mean(cohort()$DEATH == "Death",
+               na.rm = TRUE) * 100, 1)
   })
   
   output$overview <- renderTable({
