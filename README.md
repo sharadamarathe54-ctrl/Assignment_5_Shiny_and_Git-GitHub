@@ -52,6 +52,24 @@ shiny::runApp(".")
 5. Clear both treatment selections. The patient count should drop to zero, and analytical plots should display appropriate validation messages.
 6. Click Reset filters to restore the original patient cohort.
 
+## Deploy to shinyapps.io
+
+Confirm the course permits uploading the Canvas CSV to shinyapps.io and sharing the patient table and download with the intended audience. The deployment bundle includes the CSV, and the **All Variables** tab can display and export individual records.
+
+In RStudio, install the deployment package with `install.packages("rsconnect")`. In the shinyapps.io dashboard, open **Account > Tokens** and run the provided connection command in your R console. Keep the token and secret out of the project files. Run the following from the project folder using your shinyapps.io account name.
+
+```r
+rsconnect::deployApp(
+  appDir = ".",
+  appFiles = c("app.R", "Script1.R", "DIG-1.csv"),
+  account = "YOUR_SHINYAPPS_ACCOUNT",
+  server = "shinyapps.io",
+  appName = "dig-trial-dashboard"
+)
+```
+
+Open the deployed URL as an intended visitor and repeat the filter checks above on the Baseline and Hospitalization tabs. Record the verified application URL here for the marker.
+
 ## Technologies Used
 
 - R
