@@ -57,7 +57,7 @@ dig.df <- dig.df %>% mutate(across(any_of(code_vars), as.factor))
 
 
 # Use the same limits for the sliders and the filtering code
-numeric_vars <- c("AGE", "BMI", "EJF_PER", "KLEVEL", "CREAT")
+numeric_vars <- c("AGE", "EJF_PER")
 
 slider_limits <- function(var) {
   x <- dig.df[[var]]
@@ -94,21 +94,25 @@ ui <- fluidPage(
   titlePanel("DIG Trial Dashboard"),
   sidebarLayout(
     sidebarPanel(width = 3,
+                 
                  h4("Patient filters"),
-                 checkboxGroupInput("TRTMT", "Treatment", c("Placebo", "Digoxin"),
+                 
+                 checkboxGroupInput("TRTMT", "Treatment",
+                                    c("Placebo", "Digoxin"),
                                     selected = c("Placebo", "Digoxin")),
-                 radioButtons("SEX", "Sex", c("All", "Male", "Female")),
-                 selectInput("RACE", "Race", c("All", levels(dig.df$RACE))),
-                 selectInput("FUNCTCLS", "NYHA class", c("All", levels(dig.df$FUNCTCLS))),
-                 selectInput("DIABETES", "Diabetes", c("All", "No", "Yes")),
-                 selectInput("HYPERTEN", "Hypertension", c("All", "No", "Yes")),
-                 selectInput("PREVMI", "Previous MI", c("All", "No", "Yes")),
-                 range_filter("AGE", "Age"),
-                 range_filter("BMI", "BMI"),
+                 
                  range_filter("EJF_PER", "Ejection fraction (%)"),
-                 range_filter("KLEVEL", "Potassium"),
-                 range_filter("CREAT", "Creatinine"),
+                 
+                 selectInput("FUNCTCLS", "NYHA class",
+                             c("All", levels(dig.df$FUNCTCLS))),
+                 
+                 range_filter("AGE", "Age (years)"),
+                 
+                 radioButtons("SEX", "Sex",
+                              c("All", "Male", "Female")),
+                 
                  actionButton("reset_filters", "Reset filters"),
+                 
                  textOutput("patient_n")
     ),
     mainPanel(width = 9,
@@ -240,40 +244,40 @@ ui <- fluidPage(
 )
 
 server <- function(input, output, session) {
-  # One filtered dataset for all tabs
-  cohort <- reactive({
-    d <- dig.df %>% filter(TRTMT %in% input$TRTMT)
-    if (input$SEX != "All") d <- filter(d, SEX == input$SEX)
-    if (input$RACE != "All") d <- filter(d, RACE == input$RACE)
-    if (input$FUNCTCLS != "All") d <- filter(d, FUNCTCLS == input$FUNCTCLS)
-    if (input$DIABETES != "All") d <- filter(d, DIABETES == input$DIABETES)
-    if (input$HYPERTEN != "All") d <- filter(d, HYPERTEN == input$HYPERTEN)
-    if (input$PREVMI != "All") d <- filter(d, PREVMI == input$PREVMI)
-    # Keep missing measurements when sliders are unchanged
-    for (var in numeric_vars) {
-      r <- slider_limits(var)
-      selected <- input[[var]]
-      if (!is.null(r) && !is.null(selected)) {
-        if (selected[1] > r[1] + 1e-8 || selected[2] < r[2] - 1e-8) {
-          d <- filter(d, between(.data[[var]], selected[1], selected[2]))
+    
+    # One filtered dataset for all tabs
+    cohort <- reactive({
+      d <- dig.df %>% filter(TRTMT %in% input$TRTMT)
+      
+      if (input$SEX != "All") d <- filter(d, SEX == input$SEX)
+      if (input$FUNCTCLS != "All") d <- filter(d, FUNCTCLS == input$FUNCTCLS)
+      
+      # Keep missing measurements when sliders are unchanged
+      for (var in numeric_vars) {
+        r <- slider_limits(var)
+        selected <- input[[var]]
+        
+        if (!is.null(r) && !is.null(selected)) {
+          if (selected[1] > r[1] + 1e-8 || selected[2] < r[2] - 1e-8) {
+            d <- filter(d, between(.data[[var]], selected[1], selected[2]))
+          }
         }
       }
-    }
-    d
-  })
+      d
+    })
   
   # Reset all global patient filters
-  observeEvent(input$reset_filters, {
-    updateCheckboxGroupInput(session, "TRTMT", selected = c("Placebo", "Digoxin"))
-    updateRadioButtons(session, "SEX", selected = "All")
-    for (var in c("RACE", "FUNCTCLS", "DIABETES", "HYPERTEN", "PREVMI")) {
-      updateSelectInput(session, var, selected = "All")
-    }
-    for (var in numeric_vars) {
-      r <- slider_limits(var)
-      if (!is.null(r)) updateSliderInput(session, var, value = r)
-    }
-  })
+   
+    observeEvent(input$reset_filters, {
+      updateCheckboxGroupInput(session, "TRTMT", selected = c("Placebo", "Digoxin"))
+      updateRadioButtons(session, "SEX", selected = "All")
+      updateSelectInput(session, "FUNCTCLS", selected = "All")
+      
+      for (var in numeric_vars) {
+        r <- slider_limits(var)
+        if (!is.null(r)) updateSliderInput(session, var, value = r)
+      }
+    })
   
   output$patient_n <- renderText({ paste("Selected patients:", nrow(cohort())) })
   
