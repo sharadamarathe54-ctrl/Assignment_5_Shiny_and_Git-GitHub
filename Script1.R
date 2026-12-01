@@ -349,10 +349,10 @@ server <- function(input, output, session) {
       scale_x_discrete(labels = arm_labels) +
       scale_fill_manual(values = arm_colors) +
       labs(x = "Randomized treatment", y = NULL,
-           caption = "Compare the two groups within each panel. The line in each box marks the median.") +
+           caption = "Compare groups within each panel. Scales vary by measure, and the line in each box marks the median.") +
       theme_minimal() +
       theme(legend.position = "none")
-  })
+  }, alt = "Boxplots of six baseline measures comparing the selected digoxin and placebo groups.")
   
   
   
@@ -419,7 +419,7 @@ server <- function(input, output, session) {
            caption = "Each bar counts patients with at least one hospital stay as a share of those with a recorded outcome.") +
       theme_minimal() +
       theme(legend.position = "none")
-  })
+  }, alt = "Percentage of selected participants hospitalized at least once in each treatment group.")
   
   
   

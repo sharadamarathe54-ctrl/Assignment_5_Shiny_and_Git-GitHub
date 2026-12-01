@@ -20,13 +20,9 @@ The dashboard incorporates data cleaning, descriptive statistics, interactive vi
 
 Users can dynamically filter the dataset based on:
 
-- Treatment group
-- Sex and race
-- NYHA functional classification
-- Diabetes, hypertension, and previous myocardial infarction
-- Age and BMI
-- Ejection fraction
-- Serum potassium and creatinine
+- Treatment group and sex
+- NYHA functional class
+- Age and ejection fraction
 
 All dashboard tabs respond to a common filtered patient cohort. A reset button restores the original patient selection.
 
@@ -51,6 +47,12 @@ shiny::runApp(".")
 4. Apply additional demographic or clinical filters to explore specific patient subgroups.
 5. Clear both treatment selections. The patient count should drop to zero, and analytical plots should display appropriate validation messages.
 6. Click Reset filters to restore the original patient cohort.
+
+## Reading the Baseline and Hospitalization Charts
+
+- **Baseline:** Compare digoxin and placebo within the same boxplot panel. The center line marks the median, and the box spans the middle half of the recorded values. The panels use separate vertical scales because the measurements have different units and ranges.
+- **Hospitalization:** Each bar is the share of selected participants in that treatment group with at least one recorded hospital stay. The denominator is the number with a recorded hospitalization outcome in that group.
+- The teaching data were permuted within treatment groups. Use filtered comparisons to explore this dataset.
 
 ## Deploy to shinyapps.io
 
