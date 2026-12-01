@@ -19,7 +19,7 @@ dig.df <- dig.df %>%
     across(c(AGE, BMI, KLEVEL, CREAT, DIABP, SYSBP,
              HOSPDAYS, DEATHDAY, EJF_PER), as.numeric)
   )
-
+# Check categorical variable codes
 for (v in c("TRTMT", "HYPERTEN", "CVD", "WHF", "DIG", "HOSP", "DEATH", "SEX", "RACE", "FUNCTCLS", "DIABETES", "PREVMI")) {
   allowed <- if (v %in% c("SEX", "RACE")) c("1", "2") else if (v == "FUNCTCLS") as.character(1:4) else c("0", "1")
   unexpected <- setdiff(as.character(na.omit(dig.df[[v]])), allowed)
@@ -46,8 +46,7 @@ dig.df <- dig.df %>%
 arm_colors <- c(Placebo = "#235a9f", Digoxin = "#be5912")
 arm_labels <- c(Placebo = "Placebo", Digoxin = "Digoxin")
 
-# Keep all original columns; classify coded variables for exploration.
-# Unlabelled codes remain as recorded in the CSV.
+# Convert coded variables to factors
 code_vars <- c("EJFMETH", "RALES", "ELEVJVP", "PEDEMA", "RESTDYS",
                "EXERTDYS", "ACTLIMIT", "S3", "PULCONG", "CHFETIOL",
                "ANGINA", "DIGUSE", "DIURETK", "DIURET", "KSUPP", "ACEINHIB",
@@ -56,7 +55,7 @@ code_vars <- c("EJFMETH", "RALES", "ELEVJVP", "PEDEMA", "RESTDYS",
 dig.df <- dig.df %>% mutate(across(any_of(code_vars), as.factor))
 
 
-# Use the same limits for the sliders and the filtering code
+# Variables for slider filters
 numeric_vars <- c("AGE", "EJF_PER")
 
 slider_limits <- function(var) {
@@ -210,11 +209,8 @@ ui <- fluidPage(
                          h4("Data Limitations"),
                          
                          p("The teaching data were permuted within treatment
-     groups. Results should be interpreted with caution."),
-                         
-                         p("The potassium value of 434 was retained pending
-     verification.")
-                ),
+     groups. Results should be interpreted with caution.")
+                         ),
                 tabPanel("Baseline",
                          h3("What participants were like at the start"),
                          plotOutput("baseline_plot", height = "550px")),
@@ -252,7 +248,7 @@ server <- function(input, output, session) {
       if (input$SEX != "All") d <- filter(d, SEX == input$SEX)
       if (input$FUNCTCLS != "All") d <- filter(d, FUNCTCLS == input$FUNCTCLS)
       
-      # Keep missing measurements when sliders are unchanged
+      # Handle missing values in numeric filters
       for (var in numeric_vars) {
         r <- slider_limits(var)
         selected <- input[[var]]
@@ -424,7 +420,7 @@ server <- function(input, output, session) {
   
   
   # monthly mortality risk
-  # Same survival cohort for both risk plots
+  # Prepare data for survival analysis
   q9_data <- reactive({
     cohort() %>% filter(is.finite(DEATHDAY), DEATHDAY >= 0, !is.na(DEATH))
   })
