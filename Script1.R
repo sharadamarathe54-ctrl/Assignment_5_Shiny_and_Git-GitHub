@@ -19,7 +19,7 @@ dig.df <- dig.df %>%
     across(c(AGE, BMI, KLEVEL, CREAT, DIABP, SYSBP,
              HOSPDAYS, DEATHDAY, EJF_PER), as.numeric)
   )
-# Check coding before relabeling (same coding as the original assignment).
+
 for (v in c("TRTMT", "HYPERTEN", "CVD", "WHF", "DIG", "HOSP", "DEATH", "SEX", "RACE", "FUNCTCLS", "DIABETES", "PREVMI")) {
   allowed <- if (v %in% c("SEX", "RACE")) c("1", "2") else if (v == "FUNCTCLS") as.character(1:4) else c("0", "1")
   unexpected <- setdiff(as.character(na.omit(dig.df[[v]])), allowed)
